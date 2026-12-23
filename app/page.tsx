@@ -55,7 +55,10 @@ export default function Home() {
                 <li key={paper.href}>
                   <div className="paper-topline">
                     <span className={"venue-label" + (paper.preprint ? " venue-label--preprint" : "")}>{paper.venue}</span>
-                    <a className="paper-read" href={paper.href} aria-label={"Read paper: " + paper.title}>Read paper <span aria-hidden="true">↗</span></a>
+                    <a className="paper-read" href={paper.href}>
+                      {"linkLabel" in paper ? paper.linkLabel : "Read paper"}
+                      <span className="sr-only">: {paper.title}</span> <span aria-hidden="true">↗</span>
+                    </a>
                   </div>
                   <h3><a href={paper.href}>{paper.title}</a></h3>
                   <p className="paper-authors">{paper.authors.map((author, index) => (

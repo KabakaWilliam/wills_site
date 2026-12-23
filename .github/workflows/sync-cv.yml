@@ -1,0 +1,93 @@
+name: Sync Overleaf CV
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: sync-overleaf-cv
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && github.repository == 'KabakaWilliam/wills_site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PDF: public/William_Gitta_Lugoloobi_CV.pdf
+    steps:
+      - name: Identify the last published revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&path=$PDF&per_page=1" \
+            --jq '.[0].commit.message' > "$RUNNER_TEMP/published"
+          gh api "repos/$GITHUB_REPOSITORY/contents/$PDF?ref=main" \
+            --jq '.sha' > "$RUNNER_TEMP/previous-blob"
+
+      - name: Fetch only the website CV project
+        id: source
+        env:
+          OVERLEAF_PROJECT_ID: ${{ secrets.OVERLEAF_PROJECT_ID }}
+          OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        working-directory: ${{ runner.temp }}
+        run: |
+          if [[ -z "$OVERLEAF_GIT_TOKEN" ]]; then
+            echo "::notice::Set OVERLEAF_GIT_TOKEN in repository secrets to enable sync."
+            exit 0
+          fi
+          [[ "$OVERLEAF_PROJECT_ID" =~ ^[0-9a-f]{24}$ ]]
+          url="https://git@git.overleaf.com/$OVERLEAF_PROJECT_ID"
+          overleaf() {
+            git -c credential.helper= -c 'credential.helper=!f() { if [ "$1" = get ]; then echo "password=$OVERLEAF_GIT_TOKEN"; fi; }; f' "$@"
+          }
+          revision=$(overleaf ls-remote --exit-code "$url" HEAD | cut -f1)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          fingerprint=$(echo "$revision" | sha256sum | cut -d' ' -f1)
+          if grep -Fxq "CV-Revision: $fingerprint" published; then
+            echo "Already published."
+            exit 0
+          fi
+          overleaf clone --quiet --no-checkout --no-tags "$url" project
+          git -C project archive "$revision" > cv.tar
+          mkdir source
+          tar -xf cv.tar -C source
+          test -f source/cv.tex
+          echo "revision=$fingerprint" >> "$GITHUB_OUTPUT"
+
+      - name: Compile privately with TeX Live 2024 and validate the PDF
+        if: steps.source.outputs.revision != ''
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          mkdir output
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp --workdir /src \
+            -v "$PWD/source:/src:ro" -v "$PWD/output:/out" \
+            texlive/texlive@sha256:01213ad4d19f38646e6d82dc680075f2bf0892af26cd96d950a9b15c0e43ec00 \
+            latexmk -norc -pdf -halt-on-error -interaction=nonstopmode \
+            -pdflatex='pdflatex -no-shell-escape %O %S' -outdir=/out cv.tex \
+            > compile.log 2>&1 || { echo "::error::CV build failed. Check cv.tex in Overleaf."; exit 1; }
+          test -f output/cv.pdf
+          test ! -L output/cv.pdf
+          test -s output/cv.pdf
+          test "$(stat -c %s output/cv.pdf)" -lt 10000000
+          pdfinfo output/cv.pdf | grep -Eq '^Pages: +[1-9][0-9]*$'
+          pdftotext output/cv.pdf check.txt
+          grep -qi 'Lugoloobi' check.txt
+          grep -qi 'Publications' check.txt
+
+      - name: Publish only the compiled PDF
+        if: steps.source.outputs.revision != ''
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.source.outputs.revision }}
+        run: |
+          base64 -w0 output/cv.pdf | jq -Rs --arg sha "$(cat previous-blob)" \
+            --arg revision "$REVISION" \
+            '{branch:"main", sha:$sha, content:., message:("Sync CV from Overleaf\n\nCV-Revision: " + $revision)}' |
+            gh api --silent -X PUT "repos/$GITHUB_REPOSITORY/contents/$PDF" --input -

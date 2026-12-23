@@ -6,26 +6,23 @@ content tooling can consume the same typed record.
 
 ## Keeping the CV current
 
-Every CV link on the site points to `/cv`. By default this redirects to the PDF
-in `public/`, so old bookmarks remain valid. To serve the current compiled CV
-without replacing that file on every update, set this deployment environment
-variable:
+The [CV workflow](.github/workflows/sync-cv.yml) checks the website edition
+of the Overleaf project hourly at :17 UTC. Keep drafts in a separate project:
+any saved revision that compiles and passes validation can be published.
+Only the PDF goes into Git history. The homepage research list is curated
+separately in `lib/site-content.ts`.
 
-```text
-CV_PDF_URL=https://your-stable-direct-link-to/the-latest-cv.pdf
-```
+1. Set the repository Actions secrets `OVERLEAF_PROJECT_ID` (the project ID
+   from its URL) and `OVERLEAF_GIT_TOKEN` (from Overleaf account settings).
+   The token covers the entire account. Never commit it or put it in a URL.
+2. Run **Actions → Sync Overleaf CV → Run workflow** on main to check setup.
+   A missing token skips publication. Renew expired tokens in GitHub secrets.
+3. Check `/cv` after deployment. It points to `public/William_Gitta_Lugoloobi_CV.pdf`
+   unless `CV_PDF_URL` overrides it. A failed build leaves the previous PDF intact.
 
-Recommended options:
-
-1. Publish the compiled PDF from the CV's GitHub repository (for example as a
-   release asset) and use its stable URL as `CV_PDF_URL`.
-2. If the Overleaf project has Git integration, pull/compile it in CI and
-   publish the resulting PDF at a stable URL. Overleaf Git/GitHub integration is
-   a premium feature, and Overleaf-to-GitHub sync is initiated from Overleaf
-   rather than fully automatic.
-
-Do not put an Overleaf authentication token in `CV_PDF_URL` or commit one to
-this repository.
+The compiler expects `cv.tex` at the project root and uses pdfLaTeX with
+shell escape disabled. Unchanged revisions skip compilation. If GitHub pauses
+the schedule after prolonged repository inactivity, re-enable it in Actions.
 
 ## Getting Started
 
