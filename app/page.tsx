@@ -113,6 +113,7 @@ export default function Home() {
           <section id="news" aria-labelledby="news-title">
             <h2 id="news-title">News</h2>
             <ul className="updates">
+              <li><time dateTime="2026-12">Dec 2026</time><p><a href="https://scholar.google.com/citations?view_op=view_citation&hl=en&user=_lcpYZkAAAAJ&citation_for_view=_lcpYZkAAAAJ:IjCSPb-OGe4C">Running the Gauntlet</a> accepted to ICLR 2027.</p></li>
               <li><time dateTime="2026-10">Oct 2026</time><p><a href="https://arxiv.org/abs/2605.14786">Known By Their Actions</a> accepted to NeurIPS.</p></li>
               <li><time dateTime="2026-08">Aug 2026</time><p><a href="https://arxiv.org/abs/2602.09924">LLMs Encode Their Failures</a> accepted to COLM.</p></li>
               <li><time dateTime="2026-08-03">3 Aug 2026</time><p>Joined Thomson Reuters as a Research Scientist Intern.</p></li>
