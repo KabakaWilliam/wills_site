@@ -38,24 +38,6 @@ export const papers = [
     linkLabel: "View citation",
   },
   {
-    title: "Running the Gauntlet: Re-evaluating the Capabilities of Agents Beyond Familiar Environments",
-    abstract: "GauntletBench evaluates temporal perception, graphical understanding and 3D reasoning in five unfamiliar web applications.",
-    meta: "ICLR 2027 · Web agents · Generalisation",
-    venue: "ICLR ’27",
-    preprint: false,
-    authors: [
-      "Mykola Vysotskyi", "Runqi Lin", "Grzegorz Biziel", "Michal Zakrzewski",
-      "Sebastian Montagna", "Damian Rynczak", "Shreyansh Padarha", "Kumail Alhamoud",
-      "Zihao Fu", "William Lugoloobi", "Kai Rawal", "Hanna Yershova", "Xander Davies",
-      "Taras Rumezhak", "Guohao Li", "Fazl Barez", "Baoyuan Wu", "Arkadiusz Drohomirecki",
-      "Yarin Gal", "Chris Russell", "Christopher Summerfield", "Adam Mahdi",
-      "Volodymyr Karpiv", "Philip Torr", "Adel Bibi",
-    ],
-    summary: "We tested agents on 100 tasks in five unfamiliar web apps, from editing video to designing circuits.",
-    date: "Jun 2026",
-    href: "https://arxiv.org/abs/2606.14397",
-  },
-  {
     title: "LLMs Encode How Difficult Problems Are",
     abstract:
       "LLMs linearly represent the difficulty of math and coding problems in their activation space, with implications for adaptive inference, curriculum learning, and model confidence.",
@@ -70,6 +52,13 @@ export const papers = [
 ] as const;
 
 export const news = [
+  {
+    date: "Dec 2026",
+    title: "Running the Gauntlet accepted to ICLR 2027",
+    body: "Our GauntletBench benchmark evaluates agents on challenging tasks across five unfamiliar web applications.",
+    href: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=_lcpYZkAAAAJ&citation_for_view=_lcpYZkAAAAJ:IjCSPb-OGe4C",
+    linkLabel: "View on Google Scholar",
+  },
   {
     date: "Oct 2026",
     title: "Known By Their Actions accepted to NeurIPS",
