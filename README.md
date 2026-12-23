@@ -4,6 +4,16 @@ The homepage content shared by the research and news sections lives in
 `lib/site-content.ts`. Add a paper there once; the research list and future
 content tooling can consume the same typed record.
 
+## Previewing and publishing
+
+Start from the latest `origin/main` on a fresh `codex/<topic>` branch. Run
+`node --test design/*.test.mjs` and `pnpm exec next build --webpack` before
+opening a draft pull request. Check the Vercel preview for that commit on
+mobile and desktop. Push any revisions to the same branch.
+
+When satisfied, mark the PR ready and merge it on GitHub. Vercel deploys
+`main` to production. Check the live page after deployment.
+
 ## Keeping the CV current
 
 The [CV workflow](.github/workflows/sync-cv.yml) checks the website edition
